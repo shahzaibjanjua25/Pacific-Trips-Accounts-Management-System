@@ -38,8 +38,17 @@ export async function middleware(req: NextRequest) {
   ) {
     const origin = req.headers.get("origin");
     const host = req.headers.get("host");
-    if (origin && host && !origin.endsWith(host)) {
-      return NextResponse.json({ error: "CSRF blocked" }, { status: 403 });
+    if (origin && host) {
+      // Compare the exact host. A suffix check would let "evil-example.com" pass for "example.com".
+      let originHost: string | null = null;
+      try {
+        originHost = new URL(origin).host;
+      } catch {
+        originHost = null;
+      }
+      if (originHost?.toLowerCase() !== host.toLowerCase()) {
+        return NextResponse.json({ error: "CSRF blocked" }, { status: 403 });
+      }
     }
   }
 

@@ -6,7 +6,9 @@ export async function POST(req: NextRequest) {
   try {
     await ensureDefaultUser();
     const { username, answer1, answer2, newPassword } = await req.json();
-    if (!username || !answer1 || !answer2 || !newPassword) {
+    if (typeof username !== "string" || typeof answer1 !== "string" ||
+        typeof answer2 !== "string" || typeof newPassword !== "string" ||
+        !username || !answer1 || !answer2 || !newPassword) {
       return NextResponse.json({ error: "All fields required" }, { status: 400 });
     }
     if (String(newPassword).length < 10) {
@@ -23,6 +25,7 @@ export async function POST(req: NextRequest) {
     });
     return NextResponse.json({ ok: true });
   } catch (e) {
-    return NextResponse.json({ error: String(e) }, { status: 500 });
+    console.error("[auth:reset]", e);
+    return NextResponse.json({ error: "Password reset failed. Please try again." }, { status: 500 });
   }
 }

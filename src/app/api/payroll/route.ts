@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionUserId } from "@/lib/auth";
+import { todayISO } from "@/lib/utils";
 
 const ALLOWED_FIELDS = [
   "periodId",
@@ -79,7 +80,7 @@ function enrich(data: Record<string, unknown>) {
 
 /**
  * Find or create an Employee from the payroll form's name + Team field.
- * THIS is what drives Sales vs Other Staff on the payroll page â€”
+ * THIS is what drives Sales vs Other Staff on the payroll page —
  * PayrollEntry itself has no role column.
  */
 async function ensureEmployeeFromTeam(opts: {
@@ -147,7 +148,7 @@ function appendLoanBalanceNote(
 ): string {
   const delta = to - from;
   if (Math.abs(delta) < 0.001) return existingNotes || "";
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayISO();
   const sign = delta < 0 ? "−" : "+";
   const line = `[${today}] ${source}: balance ${sign}${Math.abs(delta).toLocaleString("en-PK")} (${from.toLocaleString("en-PK")} → ${to.toLocaleString("en-PK")})`;
   const prev = (existingNotes || "").trim();

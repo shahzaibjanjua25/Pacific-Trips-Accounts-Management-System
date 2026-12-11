@@ -112,7 +112,8 @@ export function makeCrudHandlers(modelName: ModelName, opts?: { periodScoped?: b
 
   async function handleReceivableBankChange(
     oldReceived: number, newReceived: number, salesperson: string | null | undefined,
-    periodId: string, clientName: string, newTotalPackage: number, oldTotalPackage: number
+    periodId: string, clientName: string, newTotalPackage: number, oldTotalPackage: number,
+    salespersonChanged = false
   ) {
     const delta = newReceived - oldReceived;
     if (delta !== 0) {
@@ -122,6 +123,10 @@ export function makeCrudHandlers(modelName: ModelName, opts?: { periodScoped?: b
       });
       if (lastTxn?.bankAccount) await adjustBank(lastTxn.bankAccount, delta);
     }
+
+    // A salesperson change between two people is handled by the caller (old sale removed,
+    // full package attributed once to the new person). Attributing here as well counted it twice.
+    if (salespersonChanged && salesperson) return;
 
     const prevPackage = oldTotalPackage;
     const nextPackage = newTotalPackage;
@@ -156,10 +161,12 @@ export function makeCrudHandlers(modelName: ModelName, opts?: { periodScoped?: b
       }
     } else if (!salesperson) {
       const existingSales = await prisma.salesPerformance.findMany({ where: { periodId, clientName } });
-      for (const s of existingSales) {
-        await prisma.salesPerformance.delete({ where: { id: s.id } });
+      if (existingSales.length > 0) {
+        await prisma.salesPerformance.deleteMany({ where: { id: { in: existingSales.map((s) => s.id) } } });
         await computeSalesPayroll(periodId);
-        await syncPayrollForEmployee(periodId, s.employeeName);
+        for (const name of new Set(existingSales.map((s) => s.employeeName))) {
+          await syncPayrollForEmployee(periodId, name);
+        }
       }
     }
   }
@@ -214,7 +221,6 @@ export function makeCrudHandlers(modelName: ModelName, opts?: { periodScoped?: b
       delete data.team;
       delete data.createdAt;
       delete data.updatedAt;
-      const pid = body.periodId || null;
       delete data.periodId;
       
       const row = await model.update({ where: { id }, data });
@@ -229,7 +235,8 @@ export function makeCrudHandlers(modelName: ModelName, opts?: { periodScoped?: b
         const clientName = (row as { clientName: string }).clientName;
 
         await handleReceivableBankChange(
-          oldReceived, newReceived, newSalesperson, oldRecord.periodId, clientName, newPackage, oldPackage
+          oldReceived, newReceived, newSalesperson, oldRecord.periodId, clientName, newPackage, oldPackage,
+          oldSalesperson !== newSalesperson
         );
 
         if (oldSalesperson && oldSalesperson !== newSalesperson) {

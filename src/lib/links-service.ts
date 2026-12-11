@@ -17,14 +17,15 @@ import type { Prisma } from "@prisma/client";
  *   bookings/jobs without ever being blocked by "Limit is Rs 0".
  */
 import { prisma } from "./prisma";
+import { todayISO } from "./utils";
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
- * PAYABLE â†” OPERATIONAL SYNC
- * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────────────────
+ * PAYABLE ↔ OPERATIONAL SYNC
+ * ──────────────────────────────────────────────────────────────────────────── */
 
 /**
  * Recompute a payroll entry from scratch based on:
- *   basic + commission âˆ’ tax âˆ’ loan installment âˆ’ other deductions
+ *   basic + commission − tax − loan installment − other deductions
  *
  * Commission is only applied to Sales-role employees.
  */
@@ -114,9 +115,9 @@ export async function syncPayrollForEmployee(
         status: "Pending",
         notes: isSales
           ? isLead
-            ? "Team Lead â€” tiered override on team sales"
-            : "Sales â€” 40k + 2.5% of own sales"
-          : `${emp.role} â€” no commission`,
+            ? "Team Lead — tiered override on team sales"
+            : "Sales — 40k + 2.5% of own sales"
+          : `${emp.role} — no commission`,
       },
     });
   }
@@ -226,9 +227,9 @@ export async function propagatePayableToOperational(payableId: string, db: Prism
   }
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
- * ASSET â†” TRANSACTION SYNC
- * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ────────────────────────────────────────────────────────────────────────────
+ * ASSET ↔ TRANSACTION SYNC
+ * ──────────────────────────────────────────────────────────────────────────── */
 
 /**
  * Create an Asset row from an "Asset Purchase" transaction.
@@ -290,9 +291,9 @@ export async function deleteAssetFromTransaction(assetId: string, db: Prisma.Tra
   await db.asset.deleteMany({ where: { id: assetId } });
 }
 
-/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+/* ────────────────────────────────────────────────────────────────────────────
  * PAYMENT APPLICATION
- * â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+ * ──────────────────────────────────────────────────────────────────────────── */
 
 
 /** Dated audit line for EmployeeLoan.notes when balance changes. */
@@ -304,7 +305,7 @@ function appendLoanBalanceNote(
 ): string {
   const delta = to - from;
   if (Math.abs(delta) < 0.001) return existingNotes || "";
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayISO();
   const sign = delta < 0 ? "−" : "+";
   const line = `[${today}] ${source}: balance ${sign}${Math.abs(delta).toLocaleString("en-PK")} (${from.toLocaleString("en-PK")} → ${to.toLocaleString("en-PK")})`;
   const prev = (existingNotes || "").trim();
@@ -314,6 +315,7 @@ function appendLoanBalanceNote(
 export type AppliedLink = {
   entityType:
     | "payable"
+    | "payable_bill"
     | "hotel"
     | "transport"
     | "receivable"
@@ -336,7 +338,7 @@ function nameMatch(a: string, b: string): boolean {
 
 /**
  * Apply a payment to a Payable.
- * CAP: applied = min(amount, orig âˆ’ amountPaid).
+ * CAP: applied = min(amount, orig − amountPaid).
  */
 async function applyToPayable(
   periodId: string,
@@ -455,7 +457,7 @@ export async function applyReceiptToReceivables(
   return links;
 }
 
-/** Resolve employee display name â†’ canonical Employee row (fuzzy). */
+/** Resolve employee display name → canonical Employee row (fuzzy). */
 async function resolveEmployee(employeeName: string, db: Prisma.TransactionClient) {
   const all = await db.employee.findMany({ where: { isActive: true } });
   return (
@@ -892,6 +894,19 @@ export async function findOrCreateGenericPayable(
 }
 
 /**
+ * Links for a hotel/transport payment. When the payment also added a new
+ * booking/job cost to the bill, that amount gets its own "payable_bill" link
+ * so deleting or editing the transaction can take it back off the bill.
+ */
+function payableLinks(payableId: string, applied: number, billAdded: number): AppliedLink[] {
+  const links: AppliedLink[] = [{ entityType: "payable", entityId: payableId, appliedAmount: applied }];
+  if (billAdded > 0) {
+    links.push({ entityType: "payable_bill", entityId: payableId, appliedAmount: billAdded });
+  }
+  return links;
+}
+
+/**
  * Apply a hotel payment (see file header for the "new tranche" logic).
  */
 export async function applyHotelPayment(
@@ -949,13 +964,7 @@ export async function applyHotelPayment(
 
   await propagatePayableToOperational(p.id, db);
 
-  return [
-    {
-      entityType: "payable",
-      entityId: payableId,
-      appliedAmount: applied,
-    },
-  ];
+  return payableLinks(payableId, applied, newOriginal - (existingBefore ? p.originalAmount : 0));
 }
 
 /**
@@ -1016,13 +1025,7 @@ export async function applyTransportPayment(
 
   await propagatePayableToOperational(p.id, db);
 
-  return [
-    {
-      entityType: "payable",
-      entityId: payableId,
-      appliedAmount: applied,
-    },
-  ];
+  return payableLinks(payableId, applied, newOriginal - (existingBefore ? p.originalAmount : 0));
 }
 
 export async function applyGenericPayablePayment(

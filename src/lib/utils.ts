@@ -13,7 +13,14 @@ export function formatPKR(amount: number | null | undefined): string {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(amount);
-} //test
+}
+
+/** Today's date as YYYY-MM-DD in Pakistan time (the business's accounting time zone). */
+export function todayISO(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Karachi", year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(now);
+}
 
 export function formatNumber(n: number | null | undefined): string {
   if (n == null || isNaN(n)) return "0";

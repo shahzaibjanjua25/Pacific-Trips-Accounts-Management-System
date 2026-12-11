@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSessionUserId } from "@/lib/auth";
+import { todayISO } from "@/lib/utils";
 
 const ALLOWED = ["name", "role", "basicSalary", "phone", "isActive"] as const;
 
@@ -61,7 +62,7 @@ function appendLoanBalanceNote(
 ): string {
   const delta = to - from;
   if (Math.abs(delta) < 0.001) return existingNotes || "";
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayISO();
   const sign = delta < 0 ? "−" : "+";
   const line = `[${today}] ${source}: balance ${sign}${Math.abs(delta).toLocaleString("en-PK")} (${from.toLocaleString("en-PK")} → ${to.toLocaleString("en-PK")})`;
   const prev = (existingNotes || "").trim();
@@ -185,7 +186,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "name required" }, { status: 400 });
     }
 
-    // Always persist a concrete role string â€” never null on create.
+    // Always persist a concrete role string — never null on create.
     data.role = (data.role as string | null) ?? "Sales";
     if (data.isActive == null) data.isActive = true;
 
@@ -220,7 +221,7 @@ export async function PUT(req: NextRequest) {
     if (!("role" in body)) {
       delete (data as Record<string, unknown>).role;
     } else {
-      // Explicit role from client â€” never leave null if they sent a value.
+      // Explicit role from client — never leave null if they sent a value.
       data.role = canonicalizeRole(body.role) ?? "Sales";
     }
 

@@ -5,7 +5,7 @@ import { WorkspaceTable } from "@/components/WorkspaceTable";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Plus, X, Trash2, Search, Pencil, Loader2 } from "lucide-react";
-import { formatPKR } from "@/lib/utils";
+import { formatPKR, todayISO } from "@/lib/utils";
 import { useMutate } from "@/components/useMutate";
 
 type Row = {
@@ -38,7 +38,7 @@ type SaleEntry = {
 
 const emptySaleForm = {
   employeeName: "",
-  tourDate: new Date().toISOString().slice(0, 10),
+  tourDate: todayISO(),
   description: "",
   clientName: "",
   amount: "",
@@ -157,7 +157,7 @@ export function SalesTeamPanel({
     setForm({
       ...emptySaleForm,
       employeeName: employees[0]?.name || "",
-      tourDate: new Date().toISOString().slice(0, 10),
+      tourDate: todayISO(),
     });
     setOpen(true);
   }
@@ -168,7 +168,7 @@ export function SalesTeamPanel({
       employeeName: s.employeeName,
       tourDate: s.tourDate
         ? s.tourDate.slice(0, 10)
-        : new Date().toISOString().slice(0, 10),
+        : todayISO(),
       description: s.description || "",
       clientName: s.clientName || "",
       amount: String(s.amount || 0),

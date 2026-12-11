@@ -5,7 +5,7 @@ import { WorkspaceTable } from "@/components/WorkspaceTable";
 
 import { useState, useEffect, useRef } from "react";
 import { Pencil, Trash2, Plus, X, Loader2 } from "lucide-react";
-import { formatPKR } from "@/lib/utils";
+import { formatPKR, todayISO } from "@/lib/utils";
 import { LookupSelect } from "@/components/LookupSelect";
 import { useMutate } from "@/components/useMutate";
 
@@ -83,7 +83,7 @@ const ASSET_CATEGORY_OPTIONS = [
 ];
 
 const empty = {
-  date: new Date().toISOString().slice(0, 10),
+  date: todayISO(),
   description: "",
   category: "Client Receipt",
   subCategory: "",
@@ -325,7 +325,7 @@ export function TransactionManager({
     setError("");
     setNotice("");
     setEditing(null);
-    setForm({ ...empty, category: initialCategory, date: new Date().toISOString().slice(0, 10) });
+    setForm({ ...empty, category: initialCategory, date: todayISO() });
     setShowOther(false);
     setOpen(true);
   }

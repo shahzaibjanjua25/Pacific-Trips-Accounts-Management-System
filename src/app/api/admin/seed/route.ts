@@ -10,7 +10,15 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json().catch(() => ({}));
-    const force = !!body.force;
+    const force = body.force === true;
+    // A forced seed truncates every accounting table. Never allow that on a live
+    // deployment unless the operator explicitly opts in.
+    if (force && process.env.NODE_ENV === "production" && process.env.ALLOW_DEMO_RESET !== "true") {
+      return NextResponse.json(
+        { ok: false, message: "Resetting data to demo records is disabled in production." },
+        { status: 403 },
+      );
+    }
     const result = await runSeed(force);
     if (!result.ok) {
       return NextResponse.json(result, { status: 409 });

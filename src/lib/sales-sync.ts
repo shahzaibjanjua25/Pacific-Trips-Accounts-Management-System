@@ -65,7 +65,7 @@ export async function setSaleForClient(opts: {
     return { salespersonChanged: false };
   }
 
-  // Find every sales row this employee has for this client (defensive â€”
+  // Find every sales row this employee has for this client (defensive —
   // older data may have duplicates from previous bugs). Keep ONE, delete
   // the rest so we converge on a single truth.
   const rows = await db.salesPerformance.findMany({

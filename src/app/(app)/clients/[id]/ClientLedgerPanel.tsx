@@ -5,7 +5,7 @@ import { WorkspaceTable } from "@/components/WorkspaceTable";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, Trash2, Plus, X, Loader2 } from "lucide-react";
-import { formatPKR } from "@/lib/utils";
+import { formatPKR, todayISO } from "@/lib/utils";
 import { useMutate } from "@/components/useMutate";
 
 type LedgerRow = {
@@ -24,7 +24,7 @@ type LedgerRow = {
 };
 
 const empty = {
-  tourDate: new Date().toISOString().slice(0, 10),
+  tourDate: todayISO(),
   description: "",
   category: "",
   subCategory: "",
@@ -59,7 +59,7 @@ export function ClientLedgerPanel({
 
   function openAdd() {
     setEditing(null);
-    setForm({ ...empty, tourDate: new Date().toISOString().slice(0, 10) });
+    setForm({ ...empty, tourDate: todayISO() });
     setOpen(true);
   }
 

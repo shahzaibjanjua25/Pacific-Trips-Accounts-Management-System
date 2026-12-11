@@ -241,7 +241,7 @@ export async function POST(req: NextRequest) {
         });
       }
     } else {
-      // No client name â€” still create a standalone sale row (no receivable link)
+      // No client name — still create a standalone sale row (no receivable link)
       await prisma.salesPerformance.create({
         data: {
           periodId,
@@ -314,7 +314,7 @@ export async function PUT(req: NextRequest) {
     const clientChanged =
       (existing.clientName || "").toLowerCase() !== newClient.toLowerCase();
 
-    // â”€â”€ FAST PATH: same employee + same client = simple in-place update â”€â”€
+    // ── FAST PATH: same employee + same client = simple in-place update ──
     // This is the common "edit the amount / notes / date" case. We avoid the
     // setSaleForClient round-trip (which was deleting the old row before
     // re-creating one with a new id, causing subsequent edits/deletes to fail
@@ -354,7 +354,7 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
-    // â”€â”€ STRUCTURAL CHANGE: salesperson and/or client changed â”€â”€
+    // ── STRUCTURAL CHANGE: salesperson and/or client changed ──
     if (existing.clientName) {
       await clearSaleForClient({
         periodId: existing.periodId,
@@ -395,7 +395,7 @@ export async function PUT(req: NextRequest) {
         notes: notes ?? existing.notes,
       });
     } else {
-      // Standalone sale (no client) â€” create a fresh row
+      // Standalone sale (no client) — create a fresh row
       await prisma.salesPerformance.create({
         data: {
           periodId: existing.periodId,

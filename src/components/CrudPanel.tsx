@@ -4,7 +4,7 @@ import { WorkspaceTable } from "@/components/WorkspaceTable";
 
 import { Fragment, useState } from "react";
 import { useRouter } from "next/navigation";
-import { formatPKR } from "@/lib/utils";
+import { formatPKR, todayISO } from "@/lib/utils";
 import { Pencil, Trash2, Plus, X, ChevronDown, ChevronRight, Loader2 } from "lucide-react";
 import { LinkedTransactions } from "./LinkedTransactions";
 import { LookupSelect } from "./LookupSelect";
@@ -60,7 +60,7 @@ export function CrudPanel({
     setEditing(null);
     const init: Record<string, string> = {};
     fields.forEach((f) => {
-      if (f.type === "date") init[f.key] = new Date().toISOString().slice(0, 10);
+      if (f.type === "date") init[f.key] = todayISO();
       else if (f.type === "number") init[f.key] = "0";
       else if (f.type === "select" && f.options?.[0]) init[f.key] = f.options[0];
       else init[f.key] = "";

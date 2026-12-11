@@ -5,7 +5,7 @@ import { WorkspaceTable } from "@/components/WorkspaceTable";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, Trash2, Plus, X, Check, Loader2 } from "lucide-react";
-import { formatPKR } from "@/lib/utils";
+import { formatPKR, todayISO } from "@/lib/utils";
 import { useMutate } from "./useMutate";
 
 export type BankTxnRow = {
@@ -31,7 +31,7 @@ type Props = {
 };
 
 const emptyForm = {
-  date: new Date().toISOString().slice(0, 10),
+  date: todayISO(),
   accountName: "",
   description: "",
   deposit: "0",
@@ -62,7 +62,7 @@ export function BankMovementsPanel({
     setEditing(null);
     setForm({
       ...emptyForm,
-      date: new Date().toISOString().slice(0, 10),
+      date: todayISO(),
       accountName: accounts[0] || "",
     });
     setOpen(true);

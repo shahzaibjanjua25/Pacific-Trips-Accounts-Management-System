@@ -14,6 +14,7 @@ import {
   deleteAssetFromTransaction,
   type AppliedLink,
 } from "./links-service";
+import { todayISO } from "./utils";
 
 
 /** Dated audit line for EmployeeLoan.notes when balance changes. */
@@ -25,7 +26,7 @@ function appendLoanBalanceNote(
 ): string {
   const delta = to - from;
   if (Math.abs(delta) < 0.001) return existingNotes || "";
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayISO();
   const sign = delta < 0 ? "−" : "+";
   const line = `[${today}] ${source}: balance ${sign}${Math.abs(delta).toLocaleString("en-PK")} (${from.toLocaleString("en-PK")} → ${to.toLocaleString("en-PK")})`;
   const prev = (existingNotes || "").trim();
@@ -336,7 +337,7 @@ async function resolveLinks(input: TxnInput, db: Prisma.TransactionClient): Prom
   const party = input.party || input.subCategory || "";
   const periodId = input.periodId;
 
-  // Pure cash-out categories â€” no operational linkage, no ceiling.
+  // Pure cash-out categories — no operational linkage, no ceiling.
   if (isStandalonePaymentCategory(input.category) || isDrawingCategory(input.category) || isAssetCategory(input.category)) {
     return [];
   }
@@ -943,6 +944,27 @@ async function reverseLink(link: {
     await propagatePayableToOperational(p.id, db);
   }
 
+  if (link.entityType === "payable_bill") {
+    // Undo the booking/job cost this transaction added to the supplier bill.
+    const p = await db.payable.findUnique({ where: { id: link.entityId } });
+    if (!p) return;
+    const newOriginal = Math.max(0, p.originalAmount - amt);
+    const newPaid = Math.min(p.amountPaid, newOriginal);
+    const newRem = Math.max(0, newOriginal - newPaid);
+    await db.payable.update({
+      where: { id: p.id },
+      data: {
+        originalAmount: newOriginal,
+        amountPaid: newPaid,
+        remaining: newRem,
+        status: newRem <= 0 && newPaid > 0 ? "Paid" : newPaid > 0 ? "Partial" : "Open",
+      },
+    });
+    const { propagatePayableToOperational } = await import("./links-service");
+    await propagatePayableToOperational(p.id, db);
+    return;
+  }
+
   if (link.entityType === "receivable") {
     const r = await db.receivable.findUnique({ where: { id: link.entityId } });
     if (!r) return;
@@ -1133,6 +1155,22 @@ export async function updateTransaction(
   if (isClientReceiptCategory(input.category ?? old.category)) {
     const legacyUnposted = isClientReceiptCategory(old.category) && !isCompletedStatus(old.status);
     input = { ...input, status: legacyUnposted ? old.status : "Completed" };
+  }
+
+  // The edit form does not reload the agreed hotel/transport cost. Keep the bill amount the
+  // original transaction added, unless a new agreed cost was entered.
+  const billLinks = await db.transactionLink.findMany({
+    where: { transactionId: id, entityType: "payable_bill" },
+  });
+  const previousBill = billLinks.reduce((sum, link) => sum + link.appliedAmount, 0);
+  if (previousBill > 0) {
+    const nextCategory = transactionCategoryBehavior(input.category ?? old.category).toLowerCase();
+    if (nextCategory.includes("hotel") && !(input.hotelAgreedCost && input.hotelAgreedCost > 0)) {
+      input = { ...input, hotelAgreedCost: previousBill };
+    } else if ((nextCategory.includes("transport") || nextCategory.includes("driver")) &&
+        !(input.transportAgreedCost && input.transportAgreedCost > 0)) {
+      input = { ...input, transportAgreedCost: previousBill };
+    }
   }
 
   await reverseTransactionEffects(old, db);

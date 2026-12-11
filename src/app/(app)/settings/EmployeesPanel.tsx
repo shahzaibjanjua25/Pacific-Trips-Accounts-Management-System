@@ -136,7 +136,7 @@ export function EmployeesPanel({
 
   function openEdit(e: Employee) {
     setEditing(e);
-    // Never default a null/empty role to "Staff" â€” use Sales so an edit
+    // Never default a null/empty role to "Staff" — use Sales so an edit
     // cannot silently rewrite a salesperson into Other Staff.
     const safeRole = canonicalizeRole(e.role);
     setForm({
@@ -299,7 +299,7 @@ export function EmployeesPanel({
             Employees ({employees.length})
           </h2>
           <p className="text-xs text-slate-500">
-            Sales team: {grouped.sales.length} Â· Other staff:{" "}
+            Sales team: {grouped.sales.length} · Other staff:{" "}
             {grouped.other.length}
           </p>
         </div>
@@ -561,13 +561,13 @@ function EmployeeTable({
                   <td className="px-3 py-2 font-medium">{e.name}</td>
                   <td className="px-3 py-2">
                     <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800">
-                      {e.role || "â€”"}
+                      {e.role || "—"}
                     </span>
                   </td>
                   <td className="px-3 py-2 text-right tabular-nums">
                     {formatPKR(e.basicSalary)}
                   </td>
-                  <td className="px-3 py-2">{e.phone || "â€”"}</td>
+                  <td className="px-3 py-2">{e.phone || "—"}</td>
                   <td
                     className={`px-3 py-2 text-right tabular-nums ${
                       e.loanRemaining > 0
