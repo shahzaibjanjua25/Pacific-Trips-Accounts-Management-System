@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { canCloseMonth, createPeriod, listPeriods } from "@/lib/period";
 import { getSessionUserId } from "@/lib/auth";
 import { CarryForwardError } from "@/lib/carry-forward";
-import { deleteBackedUpMonth, matchesMonthBackup, readMonthBackup } from "@/lib/month-backup";
+import { deleteBackedUpMonth, readMonthBackup } from "@/lib/month-backup";
 import { prisma } from "@/lib/prisma";
 import { ensureClientReceiptStorage } from "@/lib/client-receipt-storage";
 
@@ -56,34 +56,32 @@ export async function DELETE(req: NextRequest) {
   const uid = await getSessionUserId();
   if (!uid) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   try {
-    const { id, proof } = await req.json();
-    if (typeof id !== "string" || typeof proof !== "string") {
-      return NextResponse.json({ error: "Download a backup before deleting this month." }, { status: 400 });
+    const { id, confirm } = await req.json();
+    if (typeof id !== "string" || !id) {
+      return NextResponse.json({ error: "Choose a month to remove." }, { status: 400 });
     }
     await ensureClientReceiptStorage();
     const result = await prisma.$transaction(async (db) => {
       const snapshot = await readMonthBackup(db, id);
       if (!snapshot) return "missing";
-      if (!matchesMonthBackup(snapshot, uid, proof)) return "changed";
-      const payableIds = snapshot.period.payables.map((row) => row.id);
-      const references = { periodId: { not: id }, payableId: { in: payableIds } };
-      if (await db.hotelBooking.count({ where: references }) ||
-          await db.transportJob.count({ where: references })) return "linked";
+      const typed = typeof confirm === "string" ? confirm.trim().toLowerCase() : "";
+      if (typed !== snapshot.period.label.trim().toLowerCase()) return "unconfirmed";
+      // Hotel bookings / transport jobs in other months that point at this month's payables
+      // are unlinked by the database (onDelete: SetNull), so they no longer block removal.
       await deleteBackedUpMonth(db, snapshot);
       return "deleted";
     }, { isolationLevel: "Serializable", timeout: 60_000 });
-    if (result === "missing") return NextResponse.json({ error: "Month not found." }, { status: 404 });
-    if (result === "linked") return NextResponse.json({ error: "Another month still links to a payable in this month." }, { status: 409 });
-    if (result === "changed") {
-      return NextResponse.json({ error: "The month changed or the backup expired. Download a new backup before deleting." }, { status: 409 });
+    if (result === "missing") return NextResponse.json({ error: "Month not found. It may already be removed." }, { status: 404 });
+    if (result === "unconfirmed") {
+      return NextResponse.json({ error: "Type the month name exactly as shown to confirm removal." }, { status: 400 });
     }
     return NextResponse.json({ ok: true });
   } catch (error) {
     if (isConcurrentChange(error)) {
-      return NextResponse.json({ error: "Data changed during deletion. Download a fresh backup and try again." }, { status: 409 });
+      return NextResponse.json({ error: "Data changed while removing the month. Please try again." }, { status: 409 });
     }
     console.error(error);
-    return NextResponse.json({ error: "Could not delete the month. Its data was kept." }, { status: 500 });
+    return NextResponse.json({ error: "Could not remove the month. Its data was kept." }, { status: 500 });
   }
 }
 

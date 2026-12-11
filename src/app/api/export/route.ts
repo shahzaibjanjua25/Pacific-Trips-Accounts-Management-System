@@ -5,7 +5,7 @@ import {
   buildClientDataWorkbook,
   buildSalesTeamWorkbook,
 } from "@/lib/export-excel";
-import { issueMonthBackupProof, readMonthBackup } from "@/lib/month-backup";
+import { readMonthBackup } from "@/lib/month-backup";
 import { prisma } from "@/lib/prisma";
 import { getSessionUserId } from "@/lib/auth";
 import { ensureClientReceiptStorage } from "@/lib/client-receipt-storage";
@@ -58,7 +58,6 @@ export async function GET(req: NextRequest) {
       headers: {
         "Content-Type": "application/zip",
         "Cache-Control": "private, no-store",
-        ...(backup ? { "X-Month-Backup-Proof": issueMonthBackupProof(backup, uid) } : {}),
         "Content-Disposition": `attachment; filename="Pacific_Trips_${label}_Export.zip"`,
       },
     });

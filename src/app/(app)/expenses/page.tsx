@@ -33,10 +33,10 @@ export default async function Page({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="page-header">
         <div>
-          <h1 className="text-2xl font-bold">Office Expenses</h1>
-          <p className="text-sm text-slate-500">Rent, utilities, maintenance, saving — no amount too small</p>
+          <h1 className="page-title">Office Expenses</h1>
+          <p className="page-subtitle">Rent, utilities, maintenance, saving — no amount too small</p>
         </div>
         <PeriodSelector periods={periods} currentId={current.id} />
       </div>

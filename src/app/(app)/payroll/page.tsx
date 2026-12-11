@@ -258,10 +258,10 @@ export default async function Page({
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="page-header">
         <div>
-          <h1 className="text-2xl font-bold">Payroll &amp; Commissions</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="page-title">Payroll &amp; Commissions</h1>
+          <p className="page-subtitle">
             Team / Designation is saved to the employee record. Sales / Team
             Lead-Sales appear in the Sales block and get commission. Everyone
             else is Other Staff.

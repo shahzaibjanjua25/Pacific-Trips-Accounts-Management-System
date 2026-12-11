@@ -9,7 +9,13 @@ export async function GET() {
   await ensureTransactionCategoryStorage();
   const saved = await prisma.$queryRaw<{ name: string }[]>`SELECT "name" FROM "TransactionCategory" ORDER BY "name"`;
   const used = await prisma.transaction.findMany({ distinct: ["category"], select: { category: true } });
-  return NextResponse.json([...new Set([...TRANSACTION_CATEGORIES, ...saved.map((row) => row.name), ...used.map((row) => row.category)])]);
+  // De-duplicate ignoring case so a custom "LOAN" does not show next to the built-in "Loan".
+  const byKey = new Map<string, string>();
+  for (const name of [...TRANSACTION_CATEGORIES, ...saved.map((row) => row.name), ...used.map((row) => row.category)]) {
+    const key = name.trim().toLowerCase();
+    if (key && !byKey.has(key)) byKey.set(key, name);
+  }
+  return NextResponse.json([...byKey.values()]);
 }
 
 export async function POST(req: NextRequest) {

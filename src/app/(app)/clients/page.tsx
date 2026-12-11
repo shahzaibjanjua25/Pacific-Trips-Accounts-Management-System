@@ -254,10 +254,10 @@ export default async function ClientsPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="page-header">
         <div>
-          <h1 className="text-2xl font-bold">Clients</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="page-title">Clients</h1>
+          <p className="page-subtitle">
             Click a client to open their individual ledger, or edit any field
             inline. Salesperson shows who closed the sale.
           </p>

@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+/* Tailwind v4 made the default border colour currentColor, which drew dark
+   outlines wherever a bare `border` class was used. Restore a soft grey. */
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    border-color: var(--color-slate-200, currentColor);
+  }
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
@@ -24,7 +32,72 @@ body {
 }
 
 .finance-workspace {
-  background: #f4f6f3;
+  background:
+    radial-gradient(1200px 500px at 100% -10%, rgb(16 185 129 / 7%), transparent 60%),
+    radial-gradient(900px 400px at -10% 110%, rgb(14 165 233 / 5%), transparent 60%),
+    #f4f6f3;
+  background-attachment: fixed;
+}
+
+/* ── Page header (shared by every module page) ───────────────────────── */
+.page-header {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  overflow: hidden;
+  padding: 1.25rem 1.5rem 1.25rem 1.75rem;
+  border: 1px solid #dfe7e2;
+  border-radius: 1.25rem;
+  background: linear-gradient(120deg, #ffffff 55%, #f0f8f4);
+  box-shadow: 0 1px 2px rgb(16 39 28 / 5%), 0 8px 24px -12px rgb(16 39 28 / 12%);
+}
+.page-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: linear-gradient(180deg, #10b981, #0f766e);
+}
+.page-header > :first-child { min-width: 0; flex: 1 1 22rem; }
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  font-size: clamp(1.35rem, 1.1rem + .9vw, 1.7rem);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #0f1f19;
+}
+.page-subtitle {
+  max-width: 68ch;
+  margin-top: .3rem;
+  font-size: .875rem;
+  line-height: 1.5;
+  color: #5b6b63;
+}
+.page-header .period-selector { width: auto; flex: 0 1 auto; }
+.page-header .period-selector > :first-child { justify-content: flex-end; }
+
+/* ── Section heading used above data tables ──────────────────────────── */
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #12261e;
+}
+.count-pill {
+  border-radius: 999px;
+  background: #e8f3ed;
+  padding: .1rem .55rem;
+  font-size: .7rem;
+  font-weight: 600;
+  color: #24634a;
 }
 
 .finance-surface {
@@ -133,6 +206,15 @@ body {
   box-shadow: inset 0 -1px #dce8e0;
 }
 .workspace-table-scroll > table > tbody > tr[hidden] { display: none; }
+.workspace-table-scroll > table > thead > tr > th {
+  font-size: .7rem;
+  letter-spacing: .06em;
+  color: #4b5d55;
+}
+.workspace-table-scroll > table > tbody > tr > td { border-bottom: 1px solid #edf2ef; }
+.workspace-table-scroll > table > tbody > tr:nth-child(even of :not([hidden])) > td { background: #fbfdfc; }
+.workspace-table-scroll > table > tbody > tr:hover > td { background: #f1f8f4; }
+.workspace-table-scroll > table > tbody > tr:last-child > td { border-bottom: 0; }
 .workspace-table-scroll > table[data-resized] > tbody > tr > td:not([colspan]) {
   overflow-wrap: anywhere;
   white-space: normal;

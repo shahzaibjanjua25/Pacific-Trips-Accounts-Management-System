@@ -41,10 +41,10 @@ export default async function Page({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="page-header">
         <div>
-          <h1 className="text-2xl font-bold">Client Receivables</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="page-title">Client Receivables</h1>
+          <p className="page-subtitle">
             Track every client: Total Sale â†’ Received â†’ Outstanding â†’ Settlement
           </p>
         </div>

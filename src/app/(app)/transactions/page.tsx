@@ -20,10 +20,10 @@ export default async function TransactionsPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="page-header">
         <div>
-          <h1 className="text-2xl font-bold">Daily Transactions / General Ledger</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="page-title">Daily Transactions / General Ledger</h1>
+          <p className="page-subtitle">
             Record EVERY transaction — Category auto-updates Receivables, Payables, Bank, Expenses & more
           </p>
         </div>

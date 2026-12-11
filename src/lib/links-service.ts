@@ -324,6 +324,7 @@ export type AppliedLink = {
     | "refund"
     | "advance"
     | "employee_loan"
+    | "loan"
     | "asset";
   entityId: string;
   appliedAmount: number;

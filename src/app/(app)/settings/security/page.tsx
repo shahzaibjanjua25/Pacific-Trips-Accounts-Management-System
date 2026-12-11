@@ -74,11 +74,13 @@ export default function SecurityPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Security Settings</h1>
-        <p className="text-sm text-slate-500">
+      <div className="page-header">
+        <div>
+        <h1 className="page-title">Security Settings</h1>
+        <p className="page-subtitle">
           Change your password and reset your security questions. Minimum 10 characters.
         </p>
+        </div>
       </div>
 
       {error && (

@@ -22,10 +22,10 @@ export default async function PersonalPaymentsPage({ searchParams }: {
   const returned = completed.reduce((sum, row) => sum + row.debit, 0);
 
   return <div className="space-y-6">
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="page-header">
       <div>
-        <h1 className="text-2xl font-bold">Personal/Family Payments</h1>
-        <p className="mt-1 text-sm text-slate-500">Your personal and family spending for {current.label}.</p>
+        <h1 className="page-title">Personal/Family Payments</h1>
+        <p className="page-subtitle">Your personal and family spending for {current.label}.</p>
       </div>
       <PeriodSelector periods={periods} currentId={current.id} />
     </div>

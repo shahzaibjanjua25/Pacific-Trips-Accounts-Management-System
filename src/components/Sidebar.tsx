@@ -105,7 +105,7 @@ export function Sidebar() {
       <aside
         id="workspace-sidebar"
         className={cn(
-          "fixed bottom-0 left-0 top-16 z-40 flex w-64 flex-col border-r border-white/10 bg-[#101d28] text-slate-100 transition-transform duration-200 motion-reduce:transition-none lg:top-0",
+          "fixed bottom-0 left-0 top-16 z-40 flex w-64 flex-col border-r border-white/10 bg-gradient-to-b from-[#0f2a23] via-[#102520] to-[#0d1b1f] text-slate-100 transition-transform duration-200 motion-reduce:transition-none lg:top-0",
           open ? "translate-x-0" : "invisible -translate-x-full lg:visible lg:translate-x-0"
         )}
       >
@@ -143,8 +143,8 @@ export function Sidebar() {
                         onNavigate={() => setOpen(false)}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "flex min-h-9 items-center gap-3 rounded-lg px-3 py-1.5 text-[13px] transition-colors",
-                          active ? "bg-emerald-300/15 font-semibold text-emerald-100"
+                          "relative flex min-h-9 items-center gap-3 rounded-lg px-3 py-1.5 text-[13px] transition-colors",
+                          active ? "bg-emerald-300/15 font-semibold text-emerald-50 shadow-[inset_3px_0_0_#6ee7b7]"
                             : "text-slate-300 hover:bg-white/10 hover:text-white",
                         )}
                       >

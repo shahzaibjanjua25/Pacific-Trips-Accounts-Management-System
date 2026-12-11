@@ -94,18 +94,42 @@ function LoginInner() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 space-y-6">
+    <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
+      <aside className="finance-hero relative hidden flex-col justify-between overflow-hidden p-12 text-white lg:flex">
+        <div className="finance-hero-grid pointer-events-none absolute inset-0" aria-hidden />
+        <div className="relative flex items-center gap-3">
+          <span className="grid h-11 w-11 place-items-center overflow-hidden rounded-xl bg-white">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.jpg" alt="" className="h-full w-full object-contain p-1" />
+          </span>
+          <div>
+            <p className="font-semibold tracking-tight">Pacific Trips</p>
+            <p className="text-xs text-emerald-100/70">Accounting workspace · Lahore</p>
+          </div>
+        </div>
+        <div className="relative max-w-md">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-emerald-200">Finance, month by month</p>
+          <h2 className="mt-3 text-4xl font-semibold leading-tight tracking-tight">Every rupee in, every rupee out — in one place.</h2>
+          <ul className="mt-8 space-y-3 text-sm text-emerald-50/85">
+            <li className="flex gap-3"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-300" />Transactions update receivables, payables, bank and payroll automatically.</li>
+            <li className="flex gap-3"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-300" />Each accounting month stays isolated, with full history.</li>
+            <li className="flex gap-3"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-300" />Export any month to Excel in one click.</li>
+          </ul>
+        </div>
+        <p className="relative text-xs text-emerald-100/60">All figures in PKR</p>
+      </aside>
+      <div className="flex items-center justify-center bg-[#f4f6f3] p-4 sm:p-8">
+      <div className="w-full max-w-md space-y-6 rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-emerald-950/5 sm:p-10">
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-24 h-24 rounded-full bg-white border border-slate-200 overflow-hidden mb-3">
+          <div className="mb-3 inline-flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <img
               src="/logo.jpg"
               alt="Pacific Trips"
               className="w-full h-full object-contain p-2"
             />
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">Pacific Trips</h1>
-          <p className="text-sm text-slate-500">Accounting System · Lahore · PKR</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{mode === "login" ? "Welcome back" : "Reset your password"}</h1>
+          <p className="mt-1 text-sm text-slate-500">{mode === "login" ? "Sign in to the Pacific Trips accounting system" : "Answer your security questions to set a new password"}</p>
         </div>
 
         {error && (
@@ -124,7 +148,7 @@ function LoginInner() {
             <label className="block text-sm">
               <span className="font-medium text-slate-700">Username</span>
               <input
-                className="mt-1 w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 transition focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 autoComplete="username"
@@ -135,7 +159,7 @@ function LoginInner() {
               <span className="font-medium text-slate-700">Password</span>
               <input
                 type="password"
-                className="mt-1 w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 transition focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
@@ -145,7 +169,7 @@ function LoginInner() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-medium py-2.5 rounded-lg"
+              className="w-full rounded-xl bg-emerald-600 py-2.5 font-semibold text-white shadow-sm shadow-emerald-900/20 transition hover:bg-emerald-700 disabled:opacity-50"
             >
               {loading ? "Signing in…" : "Sign in"}
             </button>
@@ -168,7 +192,7 @@ function LoginInner() {
               <span className="font-medium text-slate-700">Username</span>
               <div className="flex gap-2 mt-1">
                 <input
-                  className="flex-1 border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 transition focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   required
@@ -187,7 +211,7 @@ function LoginInner() {
                 <label className="block text-sm">
                   <span className="font-medium text-slate-700">{q1}</span>
                   <input
-                    className="mt-1 w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 transition focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15"
                     value={a1}
                     onChange={(e) => setA1(e.target.value)}
                     required
@@ -196,7 +220,7 @@ function LoginInner() {
                 <label className="block text-sm">
                   <span className="font-medium text-slate-700">{q2}</span>
                   <input
-                    className="mt-1 w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 transition focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15"
                     value={a2}
                     onChange={(e) => setA2(e.target.value)}
                     required
@@ -208,7 +232,7 @@ function LoginInner() {
                   </span>
                   <input
                     type="password"
-                    className="mt-1 w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 transition focus:border-emerald-500 focus:outline-none focus:ring-4 focus:ring-emerald-500/15"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     required
@@ -220,7 +244,7 @@ function LoginInner() {
             <button
               type="submit"
               disabled={loading || !q1}
-              className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-medium py-2.5 rounded-lg"
+              className="w-full rounded-xl bg-emerald-600 py-2.5 font-semibold text-white shadow-sm shadow-emerald-900/20 transition hover:bg-emerald-700 disabled:opacity-50"
             >
               {loading ? "Updating…" : "Reset password"}
             </button>
@@ -236,6 +260,7 @@ function LoginInner() {
             </button>
           </form>
         )}
+      </div>
       </div>
     </div>
   );

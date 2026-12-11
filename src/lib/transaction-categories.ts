@@ -1,7 +1,7 @@
 export const TRANSACTION_CATEGORIES = [
   "Client Receipt", "Revenue", "Supplier Payment", "Hotel Payment",
   "Transport Payment", "Ticketing Payment", "Salary Payment", "Commission Payment",
-  "Refund to Client", "Employee Loan", "Office Expense", "Marketing Expense",
+  "Refund to Client", "Loan", "Employee Loan", "Office Expense", "Marketing Expense",
   "Bank Transfer", "Asset Purchase", "Owner Drawing", "Personal Expense",
   "General Payment", "Personal/Family Payments", "Other",
 ];
@@ -24,4 +24,9 @@ export function isPersonalPaymentCategory(category: string) {
 
 export function isStandalonePaymentCategory(category: string) {
   return category === "General Payment" || isPersonalPaymentCategory(category);
+}
+
+/** Company loan: Debit = loan money received, Credit = repayment. Tracked on Liabilities. */
+export function isLoanCategory(category?: string | null) {
+  return transactionCategoryBehavior(category).toLowerCase() === "loan";
 }

@@ -51,8 +51,9 @@ export function PeriodSelector({
   const [notice, setNotice] = useState("");
   const [date, setDate] = useState(defaultMonth);
   const [carryForward, setCarryForward] = useState(false);
-  const [backup, setBackup] = useState<{ id: string; proof: string } | null>(null);
-  const [saved, setSaved] = useState(false);
+  const [backupSaved, setBackupSaved] = useState(false);
+  const [confirmText, setConfirmText] = useState("");
+  const [action, setAction] = useState<"backup" | "remove" | null>(null);
   const selected = periods.find((period) => period.id === currentId);
   const previous = periods.find((period) =>
     period.year * 12 + period.month === date.year * 12 + date.month - 1
@@ -61,8 +62,8 @@ export function PeriodSelector({
 
   function reset(next: typeof panel) {
     setPanel(next);
-    setBackup(null);
-    setSaved(false);
+    setBackupSaved(false);
+    setConfirmText("");
     setError("");
     setNotice("");
   }
@@ -101,18 +102,30 @@ export function PeriodSelector({
     return result;
   }
 
-  function prepareBackup(period: Period) {
-    setBackup(null);
-    setSaved(false);
+  function downloadBackup(period: Period) {
+    setAction("backup");
     void perform(async () => {
-      const proof = await downloadMonthZip(period.id, period.label, true);
-      if (!proof) throw new Error("The backup could not be verified. Download it again.");
-      setBackup({ id: period.id, proof });
+      await downloadMonthZip(period.id, period.label, true);
+      setBackupSaved(true);
+    });
+  }
+
+  function removeMonth(period: Period) {
+    setAction("remove");
+    void perform(async () => {
+      await request("DELETE", { id: period.id, confirm: confirmText });
+      const next = periods.find((item) => item.id !== period.id);
+      // Full reload so every page and cached server component drops the removed month.
+      const params = new URLSearchParams(search.toString());
+      if (next) params.set("period", next.id);
+      else params.delete("period");
+      const query = params.toString();
+      window.location.assign(query ? pathname + "?" + query : pathname);
     });
   }
 
   return (
-    <div className="w-full space-y-3">
+    <div className="period-selector w-full space-y-3">
       <div className="flex flex-wrap items-center gap-2">
         {periods.length > 0 && (
           <>
@@ -143,11 +156,7 @@ export function PeriodSelector({
         {allowCreate && selected && (
           <button type="button" className={secondary} disabled={disabled}
             aria-expanded={panel === "delete"} onClick={() => {
-              if (panel === "delete") reset(null);
-              else {
-                reset("delete");
-                prepareBackup(selected);
-              }
+              reset(panel === "delete" ? null : "delete");
             }}>
             <Trash2 size={15} aria-hidden /> Remove month
           </button>
@@ -203,34 +212,35 @@ export function PeriodSelector({
         </form>
       )}
       {panel === "delete" && selected && (
-        <section className="space-y-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-slate-700">
-          <h3 className="font-semibold text-red-950">Remove {selected.label}</h3>
-          <p className="max-w-xl leading-6">
-            This permanently removes the selected month’s records. Other months and shared bank balances stay in place.
-            Save the ZIP first. It contains the three Excel workbooks and the month records as JSON.
-          </p>
-          <button type="button" className={secondary} disabled={disabled} onClick={() => prepareBackup(selected)}>
-            <Download size={16} aria-hidden /> {busy && !backup ? "Preparing ZIP…" : "Download backup ZIP"}
+        <form
+          className="space-y-4 rounded-2xl border border-red-200 bg-gradient-to-br from-red-50 to-white p-5 text-sm text-slate-700 shadow-sm"
+          onSubmit={(event) => { event.preventDefault(); removeMonth(selected); }}
+        >
+          <div>
+            <h3 className="text-base font-semibold text-red-950">Remove {selected.label}?</h3>
+            <p className="mt-1 max-w-xl leading-6">
+              This permanently deletes every record in this month. Other months stay as they are.
+              Download a backup first if you might need this data again.
+            </p>
+          </div>
+          <button type="button" className={secondary} disabled={disabled} onClick={() => downloadBackup(selected)}>
+            <Download size={16} aria-hidden />
+            {busy && action === "backup" ? "Preparing ZIP…" : backupSaved ? "Backup downloaded ✓ (download again)" : "Download backup ZIP (recommended)"}
           </button>
-          {backup?.id === selected.id && (
-            <div className="space-y-3">
-              <label className="flex items-center gap-2">
-                <input type="checkbox" checked={saved} disabled={disabled} onChange={(event) => setSaved(event.target.checked)} />
-                I saved the backup ZIP.
-              </label>
-              <button type="button" disabled={disabled || !saved}
-                className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-red-700 px-4 text-sm font-semibold text-white hover:bg-red-800 disabled:opacity-50"
-                onClick={() => void perform(async () => {
-                  await request("DELETE", { id: selected.id, proof: backup.proof });
-                  reset(null);
-                  setNotice(selected.label + " removed.");
-                  navigate(periods.find((period) => period.id !== selected.id)?.id ?? "");
-                })}>
-                <Trash2 size={16} aria-hidden /> {busy ? "Removing…" : "Permanently remove month"}
-              </button>
-            </div>
-          )}
-        </section>
+          <label className="grid max-w-sm gap-1.5 font-medium">
+            <span>Type <span className="font-mono text-red-800">{selected.label}</span> to confirm</span>
+            <input value={confirmText} onChange={(event) => setConfirmText(event.target.value)} disabled={disabled}
+              autoComplete="off" placeholder={selected.label} className={field} />
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <button type="submit"
+              disabled={disabled || confirmText.trim().toLowerCase() !== selected.label.trim().toLowerCase()}
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-red-700 px-4 text-sm font-semibold text-white shadow-sm hover:bg-red-800 disabled:opacity-50">
+              <Trash2 size={16} aria-hidden /> {busy && action === "remove" ? "Removing…" : "Remove month permanently"}
+            </button>
+            <button type="button" className={secondary} disabled={disabled} onClick={() => reset(null)}>Cancel</button>
+          </div>
+        </form>
       )}
       {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
       {notice && <p role="status" className="text-sm text-teal-800">{notice}</p>}

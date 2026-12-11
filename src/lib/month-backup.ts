@@ -1,6 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Prisma } from "@prisma/client";
-import { getAuthSecret } from "./auth-edge";
 
 export async function readMonthBackup(db: Prisma.TransactionClient, periodId: string) {
   const period = await db.period.findUnique({
@@ -28,29 +26,6 @@ export async function readMonthBackup(db: Prisma.TransactionClient, periodId: st
 }
 
 type MonthBackup = NonNullable<Awaited<ReturnType<typeof readMonthBackup>>>;
-
-function signBackup(snapshot: MonthBackup, userId: string, expiresAt: number) {
-  const sortedPeriod = Object.fromEntries(Object.entries(snapshot.period).map(([key, value]) => [
-    key,
-    Array.isArray(value) ? [...value].sort((a, b) => a.id.localeCompare(b.id)) : value,
-  ]));
-  return createHmac("sha256", getAuthSecret())
-    .update(JSON.stringify({ userId, expiresAt, period: sortedPeriod, clientLedger: snapshot.clientLedger }))
-    .digest();
-}
-
-export function issueMonthBackupProof(snapshot: MonthBackup, userId: string) {
-  const expiresAt = Date.now() + 30 * 60_000;
-  return expiresAt + "." + signBackup(snapshot, userId, expiresAt).toString("hex");
-}
-
-export function matchesMonthBackup(snapshot: MonthBackup, userId: string, proof: string) {
-  const match = /^(\d+)\.([a-f0-9]{64})$/.exec(proof);
-  if (!match) return false;
-  const expiresAt = Number(match[1]);
-  if (expiresAt < Date.now()) return false;
-  return timingSafeEqual(Buffer.from(match[2], "hex"), signBackup(snapshot, userId, expiresAt));
-}
 
 export async function deleteBackedUpMonth(db: Prisma.TransactionClient, backup: MonthBackup) {
   const periodId = backup.period.id;

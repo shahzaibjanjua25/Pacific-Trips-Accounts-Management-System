@@ -26,8 +26,8 @@ export default async function BalanceSheetPage({
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold">Balance Sheet</h1>
-          <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-3">
+          <h1 className="page-title">Balance Sheet</h1>
+          <p className="page-subtitle">
             The BalanceSheetLine table is not in the database yet. From the project
             root run:
             <br />
@@ -49,10 +49,10 @@ export default async function BalanceSheetPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="page-header">
         <div>
-          <h1 className="text-2xl font-bold">Balance Sheet</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="page-title">Balance Sheet</h1>
+          <p className="page-subtitle">
             Assets = Liabilities + Equity. Standard lines auto-sync with live data on page load.
           </p>
         </div>

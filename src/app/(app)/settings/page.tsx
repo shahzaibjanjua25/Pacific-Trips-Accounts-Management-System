@@ -27,10 +27,10 @@ export default async function SettingsPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="page-header">
         <div>
-          <h1 className="text-2xl font-bold">Settings &amp; Employees</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="page-title">Settings &amp; Employees</h1>
+          <p className="page-subtitle">
             Add or edit staff, set their role, salary and phone.{" "}
             <strong>Role</strong> decides which payroll table they appear in:{" "}
             <strong>Sales</strong> / <strong>Team Lead-Sales</strong> → Sales

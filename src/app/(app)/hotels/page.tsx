@@ -53,10 +53,10 @@ export default async function Page({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="page-header">
         <div>
-          <h1 className="text-2xl font-bold">Hotels</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="page-title">Hotels</h1>
+          <p className="page-subtitle">
             Operational view - money owed is tracked on the linked Payable. Click a row to see payments.
           </p>
         </div>

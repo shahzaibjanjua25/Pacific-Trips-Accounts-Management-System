@@ -296,6 +296,15 @@ async function lookupOutstanding(
     return c ? c.commissionAmt : null;
   }
 
+  if (category === "loan") {
+    const loan = await db.liability.findFirst({
+      where: { liabilityType: "Loan", partyName: { equals: party, mode: "insensitive" }, outstanding: { gt: 0 } },
+      orderBy: { createdAt: "asc" },
+    });
+    // No open loan: let the posting step explain that there is nothing to repay.
+    return loan ? loan.outstanding : null;
+  }
+
   if (category.includes("employee loan") || category.includes("staff advance")) {
     const emps = await db.employee.findMany({ where: { isActive: true } });
     const emp = find(emps, "name");

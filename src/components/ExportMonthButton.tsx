@@ -24,7 +24,7 @@ export async function downloadMonthZip(periodId: string, periodLabel: string, fo
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  return res.headers.get("X-Month-Backup-Proof");
+  return true;
 }
 
 export function ExportMonthButton({ periodId, periodLabel }: { periodId: string; periodLabel: string }) {

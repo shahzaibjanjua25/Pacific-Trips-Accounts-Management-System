@@ -62,10 +62,10 @@ export default async function Page({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="page-header">
         <div>
-          <h1 className="text-2xl font-bold">Supplier Payables</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="page-title">Supplier Payables</h1>
+          <p className="page-subtitle">
             Financial master for money we owe. Hotels &amp; Transport pages read
             from here.
           </p>

@@ -1,6 +1,6 @@
 import type { Prisma, Transaction } from "@prisma/client";
 import { prisma } from "./prisma";
-import { isClientReceiptCategory, transactionCategoryBehavior, isStandalonePaymentCategory } from "./transaction-categories";
+import { isClientReceiptCategory, transactionCategoryBehavior, isStandalonePaymentCategory, isLoanCategory } from "./transaction-categories";
 import {
   applyPaymentToPayables,
   applyPayrollPayment,
@@ -331,6 +331,84 @@ async function createRefundFromTransaction(opts: {
   ];
 }
 
+/* ------ COMPANY LOAN HELPERS ------ */
+
+const LOAN_TYPE = "Loan";
+
+function loanStatus(outstanding: number, paid: number) {
+  return outstanding <= 0 && paid > 0 ? "Paid" : paid > 0 ? "Partial" : "Open";
+}
+
+/**
+ * "Loan" category. Debit (money in) borrows from the party: it adds to that
+ * party's open loan in this month, or opens a new one on the Liabilities page.
+ * Credit (money out) repays the party's oldest open loan, from any month.
+ */
+async function applyLoanTransaction(input: TxnInput, db: Prisma.TransactionClient): Promise<AppliedLink[]> {
+  const party = (input.party || input.subCategory || "").trim();
+  if (!party) throw new TransactionInputError("Choose who the loan is from (Party) for a Loan transaction.");
+  const received = Math.max(0, input.debit || 0);
+  const repaid = Math.max(0, input.credit || 0);
+
+  if (received > 0) {
+    const existing = await db.liability.findFirst({
+      where: {
+        periodId: input.periodId, liabilityType: LOAN_TYPE,
+        partyName: { equals: party, mode: "insensitive" }, outstanding: { gt: 0 },
+      },
+      orderBy: { createdAt: "asc" },
+    });
+    if (existing) {
+      const originalAmount = existing.originalAmount + received;
+      const outstanding = Math.max(0, originalAmount - existing.amountPaid);
+      await db.liability.update({
+        where: { id: existing.id },
+        data: { originalAmount, outstanding, status: loanStatus(outstanding, existing.amountPaid) },
+      });
+      return [{ entityType: "loan", entityId: existing.id, appliedAmount: received }];
+    }
+    const created = await db.liability.create({
+      data: {
+        periodId: input.periodId,
+        liabilityType: LOAN_TYPE,
+        partyName: party,
+        description: input.description,
+        originalAmount: received,
+        amountPaid: 0,
+        outstanding: received,
+        startDate: new Date(input.date),
+        status: "Open",
+        notes: "Auto-created from transaction",
+      },
+    });
+    return [{ entityType: "loan", entityId: created.id, appliedAmount: received }];
+  }
+
+  if (repaid > 0) {
+    const loan = await db.liability.findFirst({
+      where: {
+        liabilityType: LOAN_TYPE,
+        partyName: { equals: party, mode: "insensitive" }, outstanding: { gt: 0 },
+      },
+      orderBy: { createdAt: "asc" },
+    });
+    if (!loan) throw new TransactionInputError(`No open loan from ${party} to repay. Record the money borrowed (Debit) first.`);
+    if (repaid > loan.outstanding + 0.001) {
+      throw new TransactionInputError(
+        `Overpayment blocked: ${party} loan has ${loan.outstanding.toLocaleString("en-PK")} PKR outstanding.`
+      );
+    }
+    const amountPaid = loan.amountPaid + repaid;
+    const outstanding = Math.max(0, loan.originalAmount - amountPaid);
+    await db.liability.update({
+      where: { id: loan.id },
+      data: { amountPaid, outstanding, status: loanStatus(outstanding, amountPaid) },
+    });
+    return [{ entityType: "loan", entityId: loan.id, appliedAmount: -repaid }];
+  }
+  return [];
+}
+
 /* ------ LINK RESOLUTION ------ */
 async function resolveLinks(input: TxnInput, db: Prisma.TransactionClient): Promise<AppliedLink[]> {
   const cat = transactionCategoryBehavior(input.category).toLowerCase();
@@ -600,6 +678,8 @@ async function applyTransactionEffects(txn: Transaction, input: TxnInput, db: Pr
         ];
       }
     }
+  } else if (isLoanCategory(input.category)) {
+    links = await applyLoanTransaction(input, db);
   } else if (isStandalonePaymentCategory(input.category) || isDrawingCategory(input.category)) {
     // Drawing / personal: cash moves, no other record anywhere.
     links = [];
@@ -962,6 +1042,24 @@ async function reverseLink(link: {
     });
     const { propagatePayableToOperational } = await import("./links-service");
     await propagatePayableToOperational(p.id, db);
+    return;
+  }
+
+  if (link.entityType === "loan") {
+    // Positive = money borrowed, negative = repayment. Undo either.
+    const loan = await db.liability.findUnique({ where: { id: link.entityId } });
+    if (!loan) return;
+    const originalAmount = amt > 0 ? Math.max(0, loan.originalAmount - amt) : loan.originalAmount;
+    const amountPaid = amt < 0 ? Math.max(0, loan.amountPaid + amt) : loan.amountPaid;
+    const outstanding = Math.max(0, originalAmount - amountPaid);
+    if (amt > 0 && originalAmount <= 0 && amountPaid <= 0 && loan.notes === "Auto-created from transaction") {
+      await db.liability.delete({ where: { id: loan.id } });
+      return;
+    }
+    await db.liability.update({
+      where: { id: loan.id },
+      data: { originalAmount, amountPaid, outstanding, status: loanStatus(outstanding, amountPaid) },
+    });
     return;
   }
 

@@ -8,6 +8,7 @@ import { formatPKR, todayISO } from "@/lib/utils";
 import { Pencil, Trash2, Plus, X, ChevronDown, ChevronRight, Loader2 } from "lucide-react";
 import { LinkedTransactions } from "./LinkedTransactions";
 import { LookupSelect } from "./LookupSelect";
+import { StatusBadge } from "./ui/StatusBadge";
 import { useMutate } from "./useMutate";
 
 export type FieldDef = {
@@ -196,22 +197,25 @@ export function CrudPanel({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-slate-800">{title}</h2>
+        <h2 className="section-title">
+          {title}
+          <span className="count-pill">{rows.length} {rows.length === 1 ? "record" : "records"}</span>
+        </h2>
         <button
           type="button"
           onClick={openAdd}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-3 py-1.5 rounded-lg text-sm font-medium"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-emerald-900/10 transition hover:bg-emerald-700 disabled:opacity-50"
         >
           <Plus size={16} />
-          Add
+          Add new
         </button>
       </div>
 
       {open && (
         <form
           onSubmit={save}
-          className="bg-amber-50 border border-amber-200 rounded-xl p-5 space-y-3"
+          className="space-y-3 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-5 shadow-sm"
         >
           <div className="flex justify-between items-center">
             <h3 className="font-semibold text-slate-800">
@@ -313,15 +317,15 @@ export function CrudPanel({
       )}
 
       {rows.length === 0 ? (
-        <div className="bg-white rounded-xl border border-slate-200 p-10 text-center text-slate-500 text-sm">
-          No records yet. Click Add to create the first entry.
+        <div className="finance-surface p-10 text-center text-sm text-slate-500">
+          No records yet. Click <strong>Add new</strong> to create the first entry.
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="finance-surface overflow-hidden">
           <div className="overflow-x-auto">
             <WorkspaceTable className="w-full text-sm">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200">
+                <tr>
                   {linkedEntityType && <th className="w-8 px-2 py-2.5"></th>}
                   {tableFields.map((f) => (
                     <th
@@ -413,6 +417,7 @@ function renderFragmentRow({
           let display: React.ReactNode = "-";
           if (v != null && v !== "") {
             if (f.money && typeof v === "number") display = formatPKR(v);
+            else if (/^(status|currentStatus)$/.test(f.key)) display = <StatusBadge status={String(v)} />;
             else if (f.type === "date")
               display = new Date(v as string).toLocaleDateString("en-GB");
             else display = String(v);

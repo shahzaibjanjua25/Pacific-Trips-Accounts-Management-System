@@ -163,10 +163,10 @@ export default async function SalesTeamPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="page-header">
         <div>
-          <h1 className="text-2xl font-bold">Sales Team Performance</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="page-title">Sales Team Performance</h1>
+          <p className="page-subtitle">
             Individual sales, 2.5% commission, and Team Lead tiered pay.
             Monthly target and commission base are editable per month. Delete
             removes this month&apos;s commission/payroll and moves the person

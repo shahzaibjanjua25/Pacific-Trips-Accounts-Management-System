@@ -4,7 +4,9 @@ import { TRANSACTION_CATEGORIES, isStandalonePaymentCategory } from "@/lib/trans
 import { WorkspaceTable } from "@/components/WorkspaceTable";
 
 import { useState, useEffect, useRef } from "react";
-import { Pencil, Trash2, Plus, X, Loader2 } from "lucide-react";
+import { Pencil, Trash2, Plus, X, Loader2, ArrowDownLeft, ArrowUpRight, Scale } from "lucide-react";
+import { StatCard } from "@/components/ui/StatCard";
+import { StatusBadge } from "@/components/ui/StatusBadge";
 import { formatPKR, todayISO } from "@/lib/utils";
 import { LookupSelect } from "@/components/LookupSelect";
 import { useMutate } from "@/components/useMutate";
@@ -713,31 +715,24 @@ export function TransactionManager({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-3 items-center justify-between">
-        <div className="flex gap-3 text-sm">
-          <span className="bg-slate-100 px-3 py-1.5 rounded-md">
-            Debits: <strong>{formatPKR(totalDebit)}</strong>
-          </span>
-          <span className="bg-slate-100 px-3 py-1.5 rounded-md">
-            Credits: <strong>{formatPKR(totalCredit)}</strong>
-          </span>
-          <span
-            className={`px-3 py-1.5 rounded-md ${
-              totalDebit - totalCredit === 0
-                ? "bg-emerald-100 text-emerald-800"
-                : "bg-amber-100 text-amber-800"
-            }`}
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Money in (Debits)" value={formatPKR(totalDebit)} accent="emerald"
+          icon={<ArrowDownLeft size={18} aria-hidden />} hint={`${txns.filter((t) => t.debit > 0).length} entries`} />
+        <StatCard label="Money out (Credits)" value={formatPKR(totalCredit)} accent="red"
+          icon={<ArrowUpRight size={18} aria-hidden />} hint={`${txns.filter((t) => t.credit > 0).length} entries`} />
+        <StatCard label="Net movement (D − C)" value={formatPKR(totalDebit - totalCredit)}
+          accent={totalDebit - totalCredit >= 0 ? "sky" : "amber"} icon={<Scale size={18} aria-hidden />}
+          hint={txns.length === 0 ? "No movement yet" : totalDebit - totalCredit >= 0 ? "More came in than went out" : "More went out than came in"} />
+        <div className="finance-surface flex flex-col justify-center gap-2 px-4 py-3.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">{txns.length} transactions this month</p>
+          <button
+            onClick={openAdd}
+            disabled={loading}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-900/10 transition hover:bg-emerald-700 disabled:opacity-50"
           >
-            Balance (D-C): <strong>{formatPKR(totalDebit - totalCredit)}</strong>
-          </span>
+            <Plus size={16} /> Add Transaction
+          </button>
         </div>
-        <button
-          onClick={openAdd}
-          disabled={loading}
-          className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-3 py-1.5 rounded-lg text-sm font-medium"
-        >
-          <Plus size={16} /> Add Transaction
-        </button>
       </div>
 
       {notice && <p role="status" className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
@@ -822,6 +817,13 @@ export function TransactionManager({
               </button>
             </div>}
             {categoryError && <p role="alert" className="col-span-full text-sm text-red-700">{categoryError}</p>}
+            {form.category === "Loan" && (
+              <p className="col-span-full rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-xs leading-5 text-sky-900">
+                <strong>Loan:</strong> put the lender (bank or person) in Party. Enter money you <strong>borrow</strong> in
+                Debit (money IN), and <strong>repayments</strong> in Credit (money OUT). The balance is tracked on the
+                Liabilities &amp; Loans page.
+              </p>
+            )}
 
             {isBankTransfer ? (
               <label className="block text-xs">
@@ -1131,15 +1133,15 @@ export function TransactionManager({
       )}
 
       {txns.length === 0 ? (
-        <div className="bg-white rounded-xl border p-10 text-center text-slate-500 text-sm">
-          No transactions yet.
+        <div className="finance-surface p-10 text-center text-sm text-slate-500">
+          No transactions yet. Click <strong>Add Transaction</strong> to record the first one.
         </div>
       ) : (
-        <div className="bg-white rounded-xl border shadow-sm overflow-hidden">
+        <div className="finance-surface overflow-hidden">
           <div className="overflow-x-auto">
             <WorkspaceTable className="w-full text-sm">
               <thead>
-                <tr className="bg-slate-50 border-b">
+                <tr>
                   {[
                     "Date",
                     "Description",
@@ -1172,18 +1174,20 @@ export function TransactionManager({
                     <td className="px-3 py-2 max-w-[200px] truncate">
                       {t.description}
                     </td>
-                    <td className="px-3 py-2">{t.category}</td>
+                    <td className="px-3 py-2">
+                      <span className="inline-flex whitespace-nowrap rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">{t.category}</span>
+                    </td>
                     <td className="px-3 py-2">
                       {t.party || t.subCategory || "-"}
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums">
+                    <td className={`px-3 py-2 text-right tabular-nums ${t.debit ? "font-medium text-emerald-700" : "text-slate-400"}`}>
                       {t.debit ? formatPKR(t.debit) : "-"}
                     </td>
-                    <td className="px-3 py-2 text-right tabular-nums">
+                    <td className={`px-3 py-2 text-right tabular-nums ${t.credit ? "font-medium text-rose-700" : "text-slate-400"}`}>
                       {t.credit ? formatPKR(t.credit) : "-"}
                     </td>
                     <td className="px-3 py-2">{t.bankAccount || "-"}</td>
-                    <td className="px-3 py-2">{t.receiptPaymentStatus ?? t.status}</td>
+                    <td className="px-3 py-2"><StatusBadge status={t.receiptPaymentStatus ?? t.status} /></td>
                     <td className="px-3 py-2 text-right whitespace-nowrap">
                       <button
                         aria-label="Edit transaction"

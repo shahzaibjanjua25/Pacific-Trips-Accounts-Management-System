@@ -38,7 +38,7 @@ export default async function ClientDetailPage({
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="page-header">
         <div className="flex items-start gap-3">
           <Link
             href={`/clients?period=${current.id}`}
@@ -47,7 +47,7 @@ export default async function ClientDetailPage({
             <ArrowLeft size={18} />
           </Link>
           <div>
-            <h1 className="text-2xl font-bold flex items-center gap-2">
+            <h1 className="page-title">
               <User size={22} className="text-emerald-600" />
               {client.name}
             </h1>
